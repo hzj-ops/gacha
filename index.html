@@ -6,15 +6,15 @@
 <title>抽卡期望对比 · 2026.12</title>
 <style>
 :root{
-  --bg:#0e1116; --card:#161b22; --card2:#1c222b; --line:#242c38;
+  --bg:#0e1116; --card:#161b22; --line:#242c38;
   --fg:#e6edf3; --dim:#8b95a3; --accent:#7c5cff; --good:#3ddc97; --warn:#ffb454;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);
   font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
-.wrap{max-width:520px;margin:0 auto;padding:18px 16px 56px;padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 64px;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 h1{font-size:20px;margin:4px 0 4px;letter-spacing:.2px}
-.sub{color:var(--dim);font-size:13px;margin-bottom:18px}
+.sub{color:var(--dim);font-size:13px;margin-bottom:16px}
 .seg{display:flex;background:var(--card);border-radius:12px;padding:4px;margin-bottom:14px}
 .seg button{flex:1;border:0;background:transparent;color:var(--dim);font-size:13px;
   padding:9px 0;border-radius:9px;font-family:inherit}
@@ -25,14 +25,15 @@ h1{font-size:20px;margin:4px 0 4px;letter-spacing:.2px}
 .name{font-size:16px;font-weight:650}
 .badge{font-size:11px;padding:2px 8px;border-radius:20px;background:rgba(124,92,255,.18);color:#b9a8ff}
 .badge.g{background:rgba(61,220,151,.15);color:var(--good)}
-.row{display:flex;justify-content:space-between;align-items:baseline;
+.badge.o{background:rgba(255,180,84,.15);color:var(--warn)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
   padding:7px 0;border-bottom:1px dashed var(--line)}
 .row:last-child{border-bottom:0}
 .k{color:var(--dim);font-size:13px}
-.v{font-variant-numeric:tabular-nums;font-size:15px;font-weight:600}
+.v{font-variant-numeric:tabular-nums;font-size:15px;font-weight:600;white-space:nowrap}
 .v small{color:var(--dim);font-weight:400;font-size:11px;margin-left:3px}
 .v.best{color:var(--good)}
-h2{font-size:15px;margin:22px 0 10px;color:var(--dim);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+h2{font-size:13px;margin:22px 0 10px;color:var(--dim);font-weight:600;letter-spacing:1px}
 details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
 summary{cursor:pointer;font-size:14px;color:var(--fg);list-style:none}
 summary::-webkit-details-marker{display:none}
@@ -45,15 +46,17 @@ code{background:#0b0e13;border:1px solid var(--line);border-radius:5px;padding:1
 .foot{position:fixed;left:0;right:0;bottom:0;background:rgba(14,17,22,.92);
   backdrop-filter:blur(10px);border-top:1px solid var(--line);
   padding:9px 16px calc(9px + env(safe-area-inset-bottom));font-size:12px;color:var(--dim);text-align:center}
+.note{font-size:12px;color:var(--dim);line-height:1.5}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>抽卡期望对比</h1>
-  <div class="sub">2026-12 数据 · 单位：抽 · 数字越小越便宜</div>
+  <div class="sub">2026-12 · 单位：抽 · 数字越小越便宜 · 只看限定 UP</div>
 
   <div class="seg" id="seg">
-    <button data-mode="01" class="on">0+1</button>
+    <button data-mode="char" class="on">角色</button>
+    <button data-mode="01">0+1</button>
     <button data-mode="41">4+1</button>
   </div>
 
@@ -61,87 +64,126 @@ code{background:#0b0e13;border:1px solid var(--line);border-radius:5px;padding:1
 
   <h2>怎么算的</h2>
   <details open>
-    <summary>公式</summary>
-    <p>官方公示的<strong>综合概率</strong>已经含保底，它等于期望抽数的倒数：</p>
-    <p><code>目标期望抽数 = 1 ÷ 综合概率(UP)</code></p>
-    <p>带 50/50 的池子再乘系数：</p>
-    <ul>
-      <li>无 50/50，硬保底直接给 UP → <code>1 ÷ 综合概率</code></li>
-      <li>有 50/50，歪了下次必出 → <code>5星期望 × 1.5</code></li>
-      <li>有 75/25，歪了下次必出 → <code>5星期望 × 1.25</code></li>
-    </ul>
-    <p>为什么是 1.5：50% 第一次就中（1 个五星），50% 歪了第二次必中（2 个五星）→ <code>1×0.5 + 2×0.5 = 1.5</code>。</p>
-    <p><strong>白银之城特殊</strong>：没有 50/50，中途歪常驻不清零，100 抽必得 UP。所以直接 <code>1 ÷ 1.4% = 71.4</code>。</p>
+    <summary>核心公式：生存和</summary>
+    <p>设第 n 抽「还没拿到目标」的概率为 S(n)，那么期望抽数就是它一路加下去：</p>
+    <p><code>E = Σ S(n) = Σ (1 − 到第 n 抽为止的累计获得概率)</code></p>
+    <p>官方公示的「综合概率」本质就是 <code>1 / E</code>，所以能直接换算；但有些信息公开了逐抽概率表，就直接按表算，不用反推。</p>
   </details>
 
   <details>
-    <summary>官方公示概率</summary>
+    <summary>50/50 与 75/25 的乘数怎么来的</summary>
+    <p>带保底的规则：歪了下次必出。设单个金期望为 E₅：</p>
     <ul>
-      <li>白银之城 角色：基础 0.4%，综合 1.4%，100 抽保底，无 50/50</li>
-      <li>白银之城 动机：基础 0.4%，综合 1.5%，80 抽保底，不歪</li>
-      <li>鸣潮 角色：基础 0.8%，综合 1.8%，80 抽，50/50（歪了下次必出）</li>
-      <li>鸣潮 武器：综合 1.8%，80 抽，不歪</li>
-      <li>崩铁 / 绝区零 角色：基础 0.6%，综合 1.6%，90 抽，50/50</li>
-      <li>崩铁 光锥 / 绝区零 音擎：综合 1.87%，80 抽，75/25（歪了下次必出）</li>
-      <li>原神 角色：综合 1.6%，90 抽，50/50（含捕获明光，约 55% 不歪）</li>
-      <li>原神 武器：综合 1.85%，80 抽，定轨（社区统计约 86.4 抽）</li>
+      <li>无 50/50，硬保底直接给 UP：<code>E = E₅</code></li>
+      <li>50/50，歪了下次必出：<code>E = E₅ × 1.5</code></li>
+      <li>75/25，歪了下次必出：<code>E = E₅ × 1.25</code></li>
+      <li>只有 50% 没有大保底（明日方舟）：<code>E = E₅ × 2</code></li>
+    </ul>
+    <p>为什么是 1.5：第 1 个金 50% 就中（花 1 个），50% 歪了第 2 个金必中（花 2 个）→ <code>1×0.5 + 2×0.5 = 1.5</code>。</p>
+  </details>
+
+  <details>
+    <summary>逐抽概率表（软保底）</summary>
+    <ul>
+      <li><b>1999</b>：前 60 抽 1.5%，第 61 抽起 4%，之后每抽 +2.5%，70 抽必出；50/50，有大保底</li>
+      <li><b>明日方舟</b>：前 50 抽 2%，第 51 抽起每抽 +2%，99 抽必出；单 UP 50%，<b>无大保底</b></li>
+      <li><b>蔚蓝档案</b>：单抽 2.5% 三星，UP 0.7%，200 抽为井下限</li>
+      <li><b>原神 / 崩铁 / 绝区零</b>：公示综合率反推，原神含捕获明光约 55% 不歪</li>
+      <li><b>鸣潮</b>：综合 1.8%，80 抽保底，50/50 歪了下次必出</li>
+      <li><b>白银之城</b>：无 50/50，歪常驻不清零，100 抽必出 UP，直接 1 ÷ 1.4%</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>官方公示数据</summary>
+    <ul>
+      <li>白银之城 角色 0.4% / 综合 1.4% / 100 抽；动机 0.4% / 综合 1.5% / 80 抽，不歪</li>
+      <li>鸣潮 角色 0.8% / 综合 1.8% / 80 抽 / 50/50；武器综合 1.8% / 80 抽 / 不歪</li>
+      <li>崩铁 角色 0.6% / 综合 1.6% / 90 抽 / 50/50；光锥综合 1.87% / 80 抽 / 75/25</li>
+      <li>绝区零 角色 0.6% / 综合 1.6% / 90 抽 / 50/50；音擎综合 1.87% / 80 抽 / 75/25</li>
+      <li>原神 角色 0.6% / 综合 1.6% / 90 抽 / 50/50+捕获明光；武器综合 1.85% / 80 抽 / 定轨</li>
+      <li>重返未来：1999 六星 1.5% / 综合 2.36% / 70 抽 / 50/50+大保底</li>
+      <li>明日方舟 六星 2% / 50 抽后每抽 +2% / 99 抽；UP 50%，无大保底</li>
+      <li>蔚蓝档案 三星 2.5% / UP 0.7% / 200 井</li>
     </ul>
   </details>
 
   <details>
     <summary>不确定性</summary>
     <ul>
-      <li>综合概率按官方公示值算；背后的软保底曲线未公开</li>
-      <li>原神 90.6 含「捕获明光」，不同版本略有差异</li>
-      <li>白银 1.4% 比线性模型算出的 1.32% 高，说明存在隐藏递增</li>
-      <li>不含首充、返利、蓝球抵扣</li>
+      <li>综合概率是公示值，背后的软保底曲线未公开的部分按公示值算</li>
+      <li>原神 90.6 含捕获明光；崩铁/绝区零按 1.6% 综合反推</li>
+      <li>白银之城 1.4% 高于线性模型 1.32%，说明存在隐藏递增，实际可能比 71.4 略低</li>
+      <li>1999 综合率取 2.36%（旧版 2.14%），以最新公示为准</li>
+      <li>不含首充、返利、蓝球抵扣、活动券</li>
     </ul>
   </details>
 
   <div class="tl">
-    来源：各游戏官方概率公示页；原神 / 崩铁 / 绝区零期望取社区长期统计（PTT、NGA 数据帖）。
+    来源：各游戏官方概率公示页与卡池说明；明日方舟、蔚蓝档案、1999 按官方逐抽表计算；其余按公示综合率反推。<br>
+    专武一栏只统计「有对应武器池」的游戏，没有专武池的显示「无」。
   </div>
 </div>
 
 <div class="foot" id="foot"></div>
 
 <script>
+// 数据：角色/专武期望抽数（已按官方公示或逐抽表算好）
+// hasWeapon=false 表示没有专武池
 const DATA = [
-  {name:'白银之城', char:71.4, weapon:66.7, note:'无 50/50，100 抽必得'},
-  {name:'鸣潮',      char:83.3, weapon:55.6, note:'角色 50/50，武器不歪'},
-  {name:'崩铁',      char:93.8, weapon:66.8, note:'角色 50/50，光锥 75/25'},
-  {name:'绝区零',    char:93.8, weapon:66.8, note:'角色 50/50，音擎 75/25'},
-  {name:'原神',      char:90.6, weapon:86.4, note:'角色 50/50+捕获明光，武器定轨'}
+  {name:'白银之城', char:71.4, weapon:66.7, note:'无 50/50，100 抽必得', tag:''},
+  {name:'重返未来：1999', char:55.8, weapon:null, note:'70 抽保底，50/50 有大保底，无专武池', tag:'最高'},
+  {name:'明日方舟', char:69.2, weapon:null, note:'99 抽保底，50% 无大保底，无专武池', tag:''},
+  {name:'鸣潮', char:83.3, weapon:55.6, note:'角色 50/50，武器不歪', tag:''},
+  {name:'蔚蓝档案', char:107.8, weapon:null, note:'200 井，无专武池', tag:''},
+  {name:'崩铁', char:93.8, weapon:66.8, note:'角色 50/50，光锥 75/25', tag:''},
+  {name:'绝区零', char:93.8, weapon:66.8, note:'角色 50/50，音擎 75/25', tag:''},
+  {name:'原神', char:90.6, weapon:86.4, note:'角色 50/50+捕获明光，武器定轨', tag:''}
 ];
 
-let mode = '01';
-
+let mode = 'char';
 const fmt = n => (Math.round(n*10)/10).toFixed(1);
 
-function render(){
-  const rows = DATA.map(d => {
-    const total = mode==='01' ? d.char + d.weapon : d.char*5 + d.weapon;
-    return {...d, total};
-  }).sort((a,b)=>a.total-b.total);
+function valueOf(d){
+  if(mode==='char') return d.char;
+  if(!d.weapon) return null;
+  return mode==='01' ? d.char + d.weapon : d.char*5 + d.weapon;
+}
 
-  const best = rows[0].total;
-  const list = document.getElementById('list');
-  list.innerHTML = rows.map((r,i)=>{
-    const extra = mode==='01'
-      ? `<div class="row"><span class="k">0+1 合计</span><span class="v ${r.total===best?'best':''}">${fmt(r.total)}<small>抽</small></span></div>`
-      : `<div class="row"><span class="k">4+1 合计（5 本+1 武）</span><span class="v ${r.total===best?'best':''}">${fmt(r.total)}<small>抽</small></span></div>`;
-    return `<div class="card ${i===0?'first':''}">
-      <div class="hd"><span class="name">${r.name}</span>
-        ${i===0?'<span class="badge g">最便宜</span>':'<span class="badge">#'+(i+1)+'</span>'}</div>
-      <div class="row"><span class="k">角色 UP</span><span class="v">${fmt(r.char)}<small>抽</small></span></div>
-      <div class="row"><span class="k">专武 UP</span><span class="v">${fmt(r.weapon)}<small>抽</small></span></div>
-      ${extra}
-      <div class="row"><span class="k" style="font-size:12px">${r.note}</span></div>
+function render(){
+  const rows = DATA.map(d => ({...d, val: valueOf(d)}))
+    .sort((a,b)=>{
+      if(a.val===null && b.val===null) return a.char-b.char;
+      if(a.val===null) return 1;
+      if(b.val===null) return -1;
+      return a.val-b.val;
+    });
+  const hasVal = rows.filter(r=>r.val!==null);
+  const best = hasVal.length ? Math.min(...hasVal.map(r=>r.val)) : null;
+
+  document.getElementById('list').innerHTML = rows.map((r,i)=>{
+    const rank = r.val===null ? '' : (r.val===best
+      ? '<span class="badge g">最便宜</span>'
+      : '<span class="badge">#'+(hasVal.findIndex(x=>x.val===r.val)+1)+'</span>');
+    const weaponRow = r.weapon
+      ? `<div class="row"><span class="k">专武 UP</span><span class="v">${fmt(r.weapon)}<small>抽</small></span></div>`
+      : `<div class="row"><span class="k">专武 UP</span><span class="v" style="color:var(--dim);font-weight:400">无</span></div>`;
+    const totalRow = r.val===null ? '' :
+      (mode==='char'
+        ? `<div class="row"><span class="k">角色 UP</span><span class="v ${r.val===best?'best':''}">${fmt(r.char)}<small>抽</small></span></div>`
+        : `<div class="row"><span class="k">${mode==='01'?'0+1 合计':'4+1 合计（5 本+1 武）'}</span><span class="v ${r.val===best?'best':''}">${fmt(r.val)}<small>抽</small></span></div>`);
+    return `<div class="card ${r.val===best?'first':''}">
+      <div class="hd"><span class="name">${r.name}</span>${rank}</div>
+      ${mode==='char' ? totalRow : ''}
+      ${mode!=='char' ? `<div class="row"><span class="k">角色 UP</span><span class="v">${fmt(r.char)}<small>抽</small></span></div>` : ''}
+      ${weaponRow}
+      ${mode!=='char' ? totalRow : ''}
+      <div class="row"><span class="k note">${r.note}</span></div>
     </div>`;
   }).join('');
-
   document.getElementById('foot').textContent =
-    mode==='01' ? '0+1 = 一名角色 + 一把专武' : '4+1 = 五本角色（4 命）+ 一把专武';
+    mode==='char' ? '单看限定角色 UP 的期望抽数'
+    : mode==='01' ? '0+1 = 一名角色 + 一把专武' : '4+1 = 五本角色（满命）+ 一把专武';
 }
 
 document.getElementById('seg').addEventListener('click', e=>{
@@ -150,7 +192,6 @@ document.getElementById('seg').addEventListener('click', e=>{
   document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on', x===b));
   render();
 });
-
 render();
 </script>
 </body>
