@@ -47,12 +47,46 @@ code{background:#0b0e13;border:1px solid var(--line);border-radius:5px;padding:1
   backdrop-filter:blur(10px);border-top:1px solid var(--line);
   padding:9px 16px calc(9px + env(safe-area-inset-bottom));font-size:12px;color:var(--dim);text-align:center}
 .note{font-size:12px;color:var(--dim);line-height:1.5}
+.couplet{margin:2px 0 16px;background:linear-gradient(180deg,#1a1014,#140d10);
+  border:1px solid #4a2326;border-radius:14px;padding:12px 10px 10px}
+.couplet .hp{display:flex;justify-content:center;align-items:center;gap:8px;
+  padding:2px 0 10px;border-bottom:1px dashed #4a2326;margin-bottom:10px}
+.couplet .hp .nm{font-size:16px;font-weight:700;color:#ffd08a;letter-spacing:1px}
+.couplet .hp .tt{font-size:12px;color:#ff8a8a;letter-spacing:1px}
+.couplet .dui{display:flex;align-items:stretch;gap:8px}
+.couplet .side{flex:1;border-radius:10px;padding:10px 4px 8px;
+  display:flex;flex-direction:column;align-items:center}
+.couplet .side.l{background:rgba(124,92,255,.10);border:1px solid rgba(124,92,255,.35)}
+.couplet .side.r{background:rgba(61,220,151,.08);border:1px solid rgba(61,220,151,.30)}
+.couplet .rank{font-size:11px;padding:1px 8px;border-radius:20px;background:#2a1a1e;
+  color:#ffb454;margin-bottom:6px;letter-spacing:1px}
+.couplet .gname{font-size:16px;font-weight:700;margin-bottom:8px;text-align:center;letter-spacing:1px}
+.couplet .title{writing-mode:vertical-rl;text-orientation:upright;font-size:12px;
+  line-height:1.45;letter-spacing:1px;color:#f0d8d8;height:190px;text-align:center}
+.couplet .cap{margin-top:10px;text-align:center;font-size:11.5px;color:#a08a96;letter-spacing:.5px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>抽卡期望对比</h1>
   <div class="sub">2026-12 · 单位：抽 · 数字越小越便宜 · 只看限定 UP</div>
+
+  <div class="couplet">
+    <div class="hp"><span class="nm">原神</span><span class="tt">始祖傻逼</span></div>
+    <div class="dui">
+      <div class="side l">
+        <span class="rank">左将军</span>
+        <span class="gname">绝区零</span>
+        <span class="title">充了钱也照样抽不出来的傻逼</span>
+      </div>
+      <div class="side r">
+        <span class="rank">右将军</span>
+        <span class="gname">崩坏3</span>
+        <span class="title">傻逼里面最不傻逼的</span>
+      </div>
+    </div>
+    <div class="cap">国内游戏为什么是个傻逼样——你心里清楚</div>
+  </div>
 
   <div class="seg" id="seg">
     <button data-mode="char" class="on">角色</button>
